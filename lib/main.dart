@@ -76,7 +76,7 @@ class WorkoutTimer extends StatelessWidget {
         child: Consumer<ThemeProvider>(
           builder: (context, themeProvider, _) {
             return MaterialApp(
-              title: 'OpenHIIT',
+              title: 'HIITbox',
               debugShowCheckedModeBanner: false,
               theme: themeProvider.lightTheme,
               darkTheme: themeProvider.darkTheme,

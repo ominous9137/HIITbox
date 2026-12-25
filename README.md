@@ -1,20 +1,22 @@
+# HIITbox
+
+Eigen versie van [OpenHIIT](https://github.com/a-mabe/OpenHIIT) door Abby Mabe, een intervaltimer in Flutter. Licentie: MIT, zie [LICENSE](LICENSE).
+
+HIITbox heeft een eigen app-ID (`app.hiitbox.timer`) en staat dus naast OpenHIIT. Timers neem je mee via export in OpenHIIT en import in HIITbox.
+
+## Automatische builds
+
+Bij elke wijziging op `main` bouwt GitHub Actions een getekende APK (arm64) en zet die bij [Releases](../../releases). Daarvoor is één geheim nodig, `ANDROID_SIGNING`: een tar.gz in base64 met `hiitbox.jks` en `signing.properties`. Een update installeert enkel over de vorige versie als ze met dezelfde sleutel getekend is.
+
+## Zelf bouwen
+
+`flutter build apk --release --target-platform android-arm64` met Flutter 3.47.9, Java 17 en de Android SDK. Zet voor een getekende APK `storeFile`, `storePassword`, `keyPassword` en `keyAlias` in `android/key.properties` (niet in git).
+
+---
+
+Hieronder staat de oorspronkelijke README van OpenHIIT.
+
 # OpenHIIT
-
-![Integration Tests](https://github.com/a-mabe/openhiit/actions/workflows/integration_tests.yaml/badge.svg)
-![Nightly Build](https://github.com/a-mabe/openhiit/actions/workflows/nightly_build.yaml/badge.svg)
-![Pre-Release](https://github.com/a-mabe/openhiit/actions/workflows/pre_release.yaml/badge.svg)
-![Release](https://github.com/a-mabe/openhiit/actions/workflows/release.yaml/badge.svg)
-
-<p align="center">
-   <img src="./assets/icon/openhiit-ios.png" width="150"/>
-</p>
-
-<p align="center">
-  <a href="https://www.buymeacoffee.com/amabe"><img src="https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png" width="200" /></a>
-  <a href="https://play.google.com/store/apps/details?id=com.codepup.workout_timer"><img src="./docs/images/Google_Play_Badge.svg" width="140" /></a>
-  <a href="https://apt.izzysoft.de/packages/com.codepup.workout_timer"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroidButton.png" height="46" alt="Get it at IzzyOnDroid"></a>
-  <a href="https://apps.apple.com/us/app/openhiit/id6459617819"><img src="./docs/images/Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg" width="140" /></a>
-</p>
 
 **OpenHIIT** is a free, open-source interval timer app built with Flutter. Create unlimited workout timers with custom audio/visual cues. No ads, no paywalls, no subscriptions.
 

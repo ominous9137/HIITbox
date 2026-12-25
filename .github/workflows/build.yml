@@ -1,0 +1,74 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # De vingerafdruk van onze sleutel. Een APK met een andere sleutel installeert niet over de vorige.
+      CERTIFICATE: f533c8d930fb411c32be6e873f4e64b0480c0f820472cfd869da0db11b2e6ab3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Unpack the signing key
+        id: key
+        env:
+          ANDROID_SIGNING: ${{ secrets.ANDROID_SIGNING }}
+        run: |
+          if [ -z "$ANDROID_SIGNING" ]; then
+            echo "::warning::Het geheim ANDROID_SIGNING ontbreekt, dus er is geen APK gemaakt."
+            exit 0
+          fi
+          mkdir -m 700 "$RUNNER_TEMP/key"
+          printf '%s' "$ANDROID_SIGNING" | base64 -di | tar -xz -C "$RUNNER_TEMP/key"
+          password=$(sed -n 's/^storePassword=//p' "$RUNNER_TEMP/key/signing.properties")
+          echo "::add-mask::$password"
+          { echo "storeFile=$RUNNER_TEMP/key/hiitbox.jks"; cat "$RUNNER_TEMP/key/signing.properties"; } > android/key.properties
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.key.outputs.ready
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        if: steps.key.outputs.ready
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+      - name: Build the APK
+        if: steps.key.outputs.ready
+        # Het nummer start boven 100: build 100 is de eerste APK, met de hand gebouwd.
+        run: |
+          build=$((100 + GITHUB_RUN_NUMBER))
+          version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml).$build"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          flutter pub get --enforce-lockfile
+          flutter build apk --release --target-platform android-arm64 --build-name "$version" --build-number "$build"
+      - name: Check the signature and publish
+        if: steps.key.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          "$signer" verify --print-certs "$apk" | grep -q "$CERTIFICATE"
+          mv "$apk" "HIITbox-$VERSION.apk"
+          gh release create "v$VERSION" "HIITbox-$VERSION.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "HIITbox $VERSION" --notes "Automatische build van $GITHUB_SHA."
+      - name: Remove the signing key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/key" android/key.properties

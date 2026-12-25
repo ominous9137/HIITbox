@@ -1,1 +1,1 @@
-const String aboutText = "OpenHIIT is a free and open-source interval timer.";
+const String aboutText = "HIITbox is a free and open-source interval timer, based on OpenHIIT.";

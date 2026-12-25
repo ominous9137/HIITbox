@@ -44,7 +44,7 @@ class LocalFileUtil {
     Log.debug('sharing file with ${timers.length} timer(s)');
     return await Share.shareXFiles(
       [XFile(file.path)],
-      text: 'OpenHIIT Export',
+      text: 'HIITbox Export',
       sharePositionOrigin: box.localToGlobal(Offset.zero) & (box.size),
     );
   }
