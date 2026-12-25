@@ -94,14 +94,14 @@ void main() {
 
     // ---
     // The timer should now be running. Do not settle, as the UI is constantly updating.
-    // Get Ready -> Warmup -> Rest -> Work 1 -> Rest 2 -> Work 2 -> Break (restart)
+    // Get Ready -> Warmup -> Work 1 -> Rest 2 -> Work 2 -> Break (restart)
 
     // Wait until "Warmup" is shown.
     await pumpUntilFound(
         tester, find.textContaining("Warmup"), Duration(seconds: 15), false,
         screenShotName: '19_advanced-timer_run-new-timer');
     // Verify Warmup is shown
-    expect(find.textContaining("Warmup"), findsOneWidget,
+    expect(find.textContaining("Warmup"), findsAtLeast(1),
         reason: 'Warmup interval not found');
     // Wait until "Warmup" is gone and first work interval is shown.
     await pumpUntilGone(

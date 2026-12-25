@@ -418,16 +418,19 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
           tabs: const [
             Tab(
                 key: Key('general-tab'),
+                text: 'Timer',
                 icon: Icon(
                   Icons.timer,
                 )),
             Tab(
                 key: Key('sound-tab'),
+                text: 'Sounds',
                 icon: Icon(
                   Icons.music_note,
                 )),
             Tab(
                 key: Key('edit-tab'),
+                text: 'Exercises',
                 icon: Icon(
                   Icons.fitness_center,
                 )),
@@ -461,11 +464,11 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
             labelType: NavigationRailLabelType.all,
             destinations: const [
               NavigationRailDestination(
-                  icon: Icon(Icons.timer), label: Text('General Tab')),
+                  icon: Icon(Icons.timer), label: Text('Timer')),
               NavigationRailDestination(
-                  icon: Icon(Icons.music_note), label: Text('Sound Tab')),
+                  icon: Icon(Icons.music_note), label: Text('Sounds')),
               NavigationRailDestination(
-                  icon: Icon(Icons.fitness_center), label: Text('Edit Tab')),
+                  icon: Icon(Icons.fitness_center), label: Text('Exercises')),
             ],
             trailing: _buildKebabMenu(horizontal: true),
           ),

@@ -51,6 +51,13 @@ class IntervalListTile extends StatelessWidget {
                         Key(formFieldKey ?? 'interval-${interval.activeIndex}'),
                     controller: nameController,
                     onChanged: onNameChanged,
+                    onTap: () {
+                      // Typing replaces the default name.
+                      if (nameController.text == 'Work') {
+                        nameController.selection = const TextSelection(
+                            baseOffset: 0, extentOffset: 4);
+                      }
+                    },
                     textCapitalization: TextCapitalization.words,
                     style: TextStyle(
                         fontSize: (24 - (interval.name.length * 0.5))

@@ -11,6 +11,7 @@ import 'package:openhiit/core/providers/timer_provider/migrations/migration_1.da
 import 'package:openhiit/core/providers/timer_provider/migrations/migration_2.dart';
 import 'package:openhiit/core/models/timer_type.dart';
 import 'package:openhiit/core/providers/timer_provider/migrations/migration_3.dart';
+import 'package:openhiit/core/providers/timer_provider/utils/functions.dart';
 import 'package:openhiit/core/utils/interval_calculation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -94,6 +95,9 @@ class TimerProvider extends ChangeNotifier {
   }
 
   Future<void> pushTimer(TimerType timer) async {
+    // An imported timer brings the total of the app that exported it, and
+    // OpenHIIT counts an extra rest after the warmup.
+    timer.totalTime = getTotalTime(generateIntervalsFromTimer(timer));
     _timers.insert(0, timer);
     await _timerRepository.insertTimer(timer);
     await _timerTimeSettingsRepository.insertTimeSettings(timer.timeSettings);

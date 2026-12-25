@@ -50,16 +50,6 @@ List<IntervalType> generateIntervalsFromTimer(TimerType timer,
     countdownSound: timer.soundSettings.countdownSound,
   );
 
-  if (timer.timeSettings.warmupTime > 0) {
-    addInterval(
-      id: Uuid().v4(),
-      name: "Rest",
-      time: timer.timeSettings.restTime,
-      startSound: timer.soundSettings.restSound,
-      countdownSound: timer.soundSettings.countdownSound,
-    );
-  }
-
   int iterations = (timer.timeSettings.restarts > 0 && !singleIteration)
       ? timer.timeSettings.restarts + 1
       : 1;

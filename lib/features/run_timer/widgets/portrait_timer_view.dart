@@ -4,6 +4,7 @@ import 'package:background_hiit_timer/models/timer_state.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:openhiit/features/run_timer/widgets/control_bar.dart';
+import 'package:openhiit/features/run_timer/widgets/interval_name.dart';
 import 'package:openhiit/features/run_timer/widgets/models/timer_list_model_animated.dart';
 import 'package:openhiit/features/run_timer/widgets/models/timer_list_tile_model.dart';
 import 'package:openhiit/features/run_timer/widgets/run_timer_appbar.dart';
@@ -63,6 +64,8 @@ class PortraitWorkoutViewState extends State<PortraitWorkoutView> {
 
   @override
   Widget build(BuildContext context) {
+    final showsNext = IntervalName.showsNext(widget.intervalTiles);
+
     return Container(
         child: Stack(
       children: [
@@ -76,7 +79,11 @@ class PortraitWorkoutViewState extends State<PortraitWorkoutView> {
                       : "",
                 )),
             Expanded(
-              flex: 35,
+              flex: showsNext ? 24 : 9,
+              child: IntervalName(intervalTiles: widget.intervalTiles),
+            ),
+            Expanded(
+              flex: showsNext ? 21 : 36,
               child: Center(
                   child: FittedBox(
                       fit:
@@ -112,7 +119,7 @@ class PortraitWorkoutViewState extends State<PortraitWorkoutView> {
               ),
             ),
             Expanded(
-                flex: 47,
+                flex: 37,
                 child: AnimatedList(
                   key: widget.listKey,
                   initialItemCount: widget.intervalTiles.length,

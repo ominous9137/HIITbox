@@ -3,6 +3,7 @@ import 'package:background_hiit_timer/background_timer_controller.dart';
 import 'package:background_hiit_timer/models/timer_state.dart';
 import 'package:flutter/material.dart';
 import 'package:openhiit/features/run_timer/widgets/landscape_control_bar.dart';
+import 'package:openhiit/features/run_timer/widgets/interval_name.dart';
 import 'package:openhiit/features/run_timer/widgets/models/timer_list_model_animated.dart';
 import 'package:openhiit/features/run_timer/widgets/models/timer_list_tile_model.dart';
 import 'package:openhiit/features/run_timer/widgets/run_timer_appbar.dart';
@@ -62,6 +63,8 @@ class LandscapeWorkoutViewState extends State<LandscapeWorkoutView> {
 
   @override
   Widget build(BuildContext context) {
+    final showsNext = IntervalName.showsNext(widget.intervalTiles);
+
     return Stack(
       children: [
         Row(
@@ -77,7 +80,11 @@ class LandscapeWorkoutViewState extends State<LandscapeWorkoutView> {
                           : "",
                     )),
                 Expanded(
-                    flex: 60,
+                  flex: showsNext ? 42 : 18,
+                  child: IntervalName(intervalTiles: widget.intervalTiles),
+                ),
+                Expanded(
+                    flex: showsNext ? 26 : 50,
                     child: Center(
                         child: FittedBox(
                             fit: BoxFit

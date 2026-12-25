@@ -57,6 +57,7 @@ jobs:
           version="$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml).$build"
           echo "VERSION=$version" >> "$GITHUB_ENV"
           flutter pub get --enforce-lockfile
+          flutter test
           flutter build apk --release --target-platform android-arm64 --build-name "$version" --build-number "$build"
       - name: Check the signature and publish
         if: steps.key.outputs.ready
