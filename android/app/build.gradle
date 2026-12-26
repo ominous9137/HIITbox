@@ -28,7 +28,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace 'com.codepup.workout_timer'
+    namespace 'app.hiitbox.timer'
     compileSdkVersion 37
     ndkVersion flutter.ndkVersion
 
@@ -49,10 +49,8 @@ android {
     }
 
     defaultConfig {
-        // Own ID, so HIITbox installs next to OpenHIIT. Changing it makes it a different app.
+        // Eigen ID, zodat HIITbox naast OpenHIIT staat. Verander het niet: dan wordt het een andere app.
         applicationId "app.hiitbox.timer"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-gradle-build-configuration.
         minSdkVersion flutter.minSdkVersion
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
@@ -61,9 +59,7 @@ android {
     }
 
     dependenciesInfo {
-        // Disables dependency metadata when building APKs.
         includeInApk = false
-        // Disables dependency metadata when building Android App Bundles.
         includeInBundle = false
     }
 

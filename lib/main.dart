@@ -1,91 +1,34 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:openhiit/core/providers/interval_provider/interval_provider.dart';
-import 'package:openhiit/core/providers/timer_creation_provider/timer_creation_provider.dart';
-import 'package:openhiit/core/providers/theme_provider/theme_provider.dart';
-import 'package:openhiit/features/home/ui/home.dart';
-import 'package:openhiit/core/providers/timer_provider/timer_provider.dart';
-import 'package:openhiit/shared/globals.dart';
+import 'package:hiitbox/app.dart';
+import 'package:hiitbox/data/timer_list.dart';
+import 'package:hiitbox/data/timer_store.dart';
+import 'package:hiitbox/settings/theme_settings.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:provider/provider.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  LicenseRegistry.addLicense(_ownLicenses);
+  await _askForExactAlarms();
 
-  if (Platform.isAndroid) {
-    await Permission.scheduleExactAlarm.isDenied.then((value) {
-      if (value) {
-        Permission.scheduleExactAlarm.request();
-      }
-    });
-  }
-
-  GoogleFonts.config.allowRuntimeFetching = false;
-
-  LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('google_fonts/OFL.txt');
-    yield LicenseEntryWithLineBreaks(['google_fonts'], license);
-  });
-
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge, overlays: [
-    SystemUiOverlay.top,
-    SystemUiOverlay.bottom,
-  ]);
-
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-    ),
-  );
-
-  final themeProvider = ThemeProvider();
-  await themeProvider.loadFromPrefs();
-
-  runApp(
-    ChangeNotifierProvider.value(
-      value: themeProvider,
-      child: const WorkoutTimer(),
-    ),
-  );
+  final theme = ThemeSettings();
+  await theme.load();
+  runApp(HiitboxApp(theme: theme, timers: TimerList(TimerStore())));
 }
 
-class WorkoutTimer extends StatelessWidget {
-  const WorkoutTimer({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiProvider(
-        providers: [
-          ChangeNotifierProvider<IntervalProvider>(
-            create: (_) => IntervalProvider(),
-          ),
-          ChangeNotifierProxyProvider<IntervalProvider, TimerProvider>(
-            create: (_) => TimerProvider(),
-            update: (_, intervalProvider, timerProvider) =>
-                timerProvider!..setIntervalProvider(intervalProvider),
-          ),
-          ChangeNotifierProvider(create: (_) => TimerCreationProvider()),
-        ],
-        child: Consumer<ThemeProvider>(
-          builder: (context, themeProvider, _) {
-            return MaterialApp(
-              title: 'HIITbox',
-              debugShowCheckedModeBanner: false,
-              theme: themeProvider.lightTheme,
-              darkTheme: themeProvider.darkTheme,
-              themeMode: themeProvider.themeMode,
-              navigatorKey: navigatorKey,
-              scaffoldMessengerKey: scaffoldMessengerKey,
-              home: const ListTimersPage(),
-            );
-          },
-        ));
+/// Nodig om de teller stipt te laten lopen als het scherm uit staat.
+Future<void> _askForExactAlarms() async {
+  if (await Permission.scheduleExactAlarm.isDenied) {
+    // Niet afwachten: Android opent hiervoor een eigen scherm.
+    Permission.scheduleExactAlarm.request();
   }
+}
+
+Stream<LicenseEntry> _ownLicenses() async* {
+  yield LicenseEntryWithLineBreaks(
+      ['HIITbox', 'OpenHIIT'], await rootBundle.loadString('LICENSE'));
+  yield LicenseEntryWithLineBreaks(
+      ['DM Mono'], await rootBundle.loadString('google_fonts/OFL.txt'));
 }
