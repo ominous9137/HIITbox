@@ -1,27 +1,41 @@
 import 'package:flutter/material.dart';
 import 'package:openhiit/core/models/interval_display_model.dart';
+import 'package:openhiit/core/models/timer_type.dart';
 import 'package:openhiit/core/utils/interval_display.dart';
 
-class IntervalListTile extends StatelessWidget {
+class IntervalListTile extends StatefulWidget {
   final IntervalDisplayModel interval;
   final Color backgroundColor;
-  final bool editing;
-  final TextEditingController nameController;
   final ValueChanged<String>? onNameChanged; // callback for text changes
   final String? formFieldKey;
+  final String? initialName;
 
-  IntervalListTile({
+  const IntervalListTile({
     super.key,
     required this.interval,
     required this.backgroundColor,
-    this.editing = false,
     this.onNameChanged,
     this.formFieldKey,
-    TextEditingController? nameController,
-  }) : nameController = nameController ?? TextEditingController();
+    this.initialName,
+  });
+
+  @override
+  State<IntervalListTile> createState() => _IntervalListTileState();
+}
+
+class _IntervalListTileState extends State<IntervalListTile> {
+  late final nameController =
+      TextEditingController(text: widget.initialName ?? widget.interval.name);
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final interval = widget.interval;
     final textScaler = MediaQuery.of(context).textScaler;
     final isActive = interval.activeIndex != 0;
 
@@ -29,7 +43,7 @@ class IntervalListTile extends StatelessWidget {
         padding: const EdgeInsets.all(5),
         child: Container(
           decoration: BoxDecoration(
-            color: backgroundColor, // background color of the tile
+            color: widget.backgroundColor, // background color of the tile
             borderRadius: BorderRadius.circular(12), // round the corners
           ),
           child: ListTile(
@@ -45,17 +59,19 @@ class IntervalListTile extends StatelessWidget {
                     )
                   : null,
             ),
-            title: editing && isActive
+            title: isActive
                 ? TextFormField(
-                    key:
-                        Key(formFieldKey ?? 'interval-${interval.activeIndex}'),
+                    key: Key(widget.formFieldKey ??
+                        'interval-${interval.activeIndex}'),
                     controller: nameController,
-                    onChanged: onNameChanged,
+                    onChanged: widget.onNameChanged,
+                    textInputAction: TextInputAction.next,
                     onTap: () {
                       // Typing replaces the default name.
-                      if (nameController.text == 'Work') {
+                      if (nameController.text == TimerType.defaultActivity) {
                         nameController.selection = const TextSelection(
-                            baseOffset: 0, extentOffset: 4);
+                            baseOffset: 0,
+                            extentOffset: TimerType.defaultActivity.length);
                       }
                     },
                     textCapitalization: TextCapitalization.words,

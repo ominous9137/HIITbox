@@ -7,6 +7,84 @@ class TimerCreationProvider extends ChangeNotifier {
 
   TimerType get timer => _timer;
 
+  /// Exercise names per round. This can hold more rounds and exercises than the
+  /// timer has, so that names survive while the user retypes those numbers.
+  List<List<String>> _activities = [];
+
+  void _loadActivities() {
+    _activities = _timer.activities.isEmpty
+        ? []
+        : [
+            for (int round = 0; round < _timer.rounds; round++)
+              [
+                for (int i = 0; i < _timer.activeIntervals; i++)
+                  _timer.activityName(round, i)
+              ]
+          ];
+  }
+
+  /// Fits [_activities] to the rounds and exercises of the timer. A new round
+  /// starts with the names of the first one.
+  void _syncActivities() {
+    if (_activities.isEmpty) {
+      _timer = _timer.copyWith({'activities': <String>[]});
+      return;
+    }
+    while (_activities.length < _timer.rounds) {
+      _activities.add([..._activities.first]);
+    }
+    for (final round in _activities) {
+      while (round.length < _timer.activeIntervals) {
+        round.add(TimerType.defaultActivity);
+      }
+    }
+    _timer = _timer.copyWith({
+      'activities': [
+        for (final round in _activities.take(_timer.rounds))
+          ...round.take(_timer.activeIntervals)
+      ],
+    });
+  }
+
+  /// Names exercise [index] in [round], both starting at 0.
+  ///
+  /// This doesn't notify, as it runs on each key press in the name's own field.
+  void setActivity(int round, int index, String name) {
+    if (_activities.isEmpty) _activities = [[]];
+    _syncActivities();
+    _activities[round][index] =
+        name.trim().isEmpty ? TimerType.defaultActivity : name.trim();
+    _syncActivities();
+    _isEdited = true;
+  }
+
+  /// Whether [copyRoundToAll] would replace a name that the user entered.
+  bool copyRoundOverwrites(int round) {
+    for (int r = 0; r < _timer.rounds; r++) {
+      for (int i = 0; i < _timer.activeIntervals; i++) {
+        final name = _timer.activityName(r, i);
+        if (name != TimerType.defaultActivity &&
+            name != _timer.activityName(round, i)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// Gives every round the exercise names of [round].
+  void copyRoundToAll(int round) {
+    if (_activities.isEmpty) return;
+    _syncActivities();
+    final names = _activities[round];
+    _activities = [
+      for (int r = 0; r < _timer.rounds; r++) [...names]
+    ];
+    _syncActivities();
+    _isEdited = true;
+    notifyListeners();
+  }
+
   bool _isEdited = false;
   bool get isEdited => _isEdited;
 
@@ -26,12 +104,14 @@ class TimerCreationProvider extends ChangeNotifier {
     _timer.timeSettings.timerId = timerId;
     _timer.soundSettings.id = Uuid().v4();
     _timer.soundSettings.timerId = timerId;
+    _activities = [];
     _isEdited = false;
     notifyListeners();
   }
 
   void setTimer(TimerType timer, {bool notify = true}) {
     _timer = timer.copy(); // or TimerType.fromJson(timer.toJson());
+    _loadActivities();
 
     _isEdited = false;
 
@@ -68,6 +148,7 @@ class TimerCreationProvider extends ChangeNotifier {
     _timer = _timer.copyWith({
       'activeIntervals': intervals,
     });
+    _syncActivities();
     _isEdited = true;
     notifyListeners();
   }
@@ -101,6 +182,7 @@ class TimerCreationProvider extends ChangeNotifier {
     _timer = _timer.copyWith({
       'timeSettings': _timer.timeSettings,
     });
+    if (restarts != null) _syncActivities();
     _isEdited = true;
     notifyListeners();
   }

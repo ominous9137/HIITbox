@@ -5,12 +5,19 @@ import 'package:openhiit/core/models/timer_time_settings.dart';
 import 'package:uuid/uuid.dart';
 
 class TimerType {
+  /// Name of an exercise that the user didn't name.
+  static const defaultActivity = 'Work';
+
   String id;
   String name;
   int timerIndex;
   int totalTime;
   int intervals;
   int activeIntervals;
+
+  /// Exercise names, one round after the other. A list of any other length
+  /// than [rounds] * [activeIntervals] holds one round that is repeated, as
+  /// in OpenHIIT. Read them with [activityName].
   List<String> activities;
   int showMinutes;
   int color;
@@ -43,6 +50,16 @@ class TimerType {
         activities = [],
         showMinutes = 0,
         color = 4280391411; // blue
+
+  int get rounds => timeSettings.restarts + 1;
+
+  /// Name of exercise [index] in [round], both starting at 0.
+  String activityName(int round, int index) {
+    final perRound = activities.length == rounds * activeIntervals;
+    final i = perRound ? round * activeIntervals + index : index;
+    final name = i < activities.length ? activities[i].trim() : '';
+    return name.isEmpty ? defaultActivity : name;
+  }
 
   TimerType copy() {
     return TimerType(

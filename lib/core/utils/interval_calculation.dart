@@ -4,8 +4,7 @@ import 'package:openhiit/core/models/timer_type.dart';
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 
-List<IntervalType> generateIntervalsFromTimer(TimerType timer,
-    {bool singleIteration = false}) {
+List<IntervalType> generateIntervalsFromTimer(TimerType timer) {
   List<IntervalType> intervals = [];
   int idx = 0;
 
@@ -50,17 +49,11 @@ List<IntervalType> generateIntervalsFromTimer(TimerType timer,
     countdownSound: timer.soundSettings.countdownSound,
   );
 
-  int iterations = (timer.timeSettings.restarts > 0 && !singleIteration)
-      ? timer.timeSettings.restarts + 1
-      : 1;
-
-  for (int iteration = 0; iteration < iterations; iteration++) {
+  for (int iteration = 0; iteration < timer.rounds; iteration++) {
     for (int i = 0; i < timer.activeIntervals; i++) {
       addInterval(
         id: Uuid().v4(),
-        name: timer.activities.isEmpty || i >= timer.activities.length
-            ? "Work"
-            : timer.activities[i],
+        name: timer.activityName(iteration, i),
         time: timer.timeSettings.workTime,
         startSound: timer.soundSettings.workSound,
         countdownSound: timer.soundSettings.countdownSound,
@@ -108,31 +101,45 @@ List<IntervalType> generateIntervalsFromTimer(TimerType timer,
   return intervals;
 }
 
-Future<List<IntervalDisplayModel>> generateIntervalDisplaysForTimer(
-    TimerType timer,
-    {bool singleIteration = false}) async {
-  List<IntervalType> intervals =
-      generateIntervalsFromTimer(timer, singleIteration: singleIteration);
+/// The full workout for display, with the round and exercise that each interval
+/// belongs to. This doesn't look at the names, because an exercise can be
+/// called "Rest" too.
+///
+List<IntervalDisplayModel> generateIntervalDisplaysForTimer(TimerType timer) {
+  final settings = timer.timeSettings;
+  final displays = <IntervalDisplayModel>[];
 
-  final exclude = ["Rest", "Get Ready", "Warmup", "Cooldown", "Break"];
-
-  int activeIndex = 0;
-
-  return intervals.map((interval) {
-    bool isActive = !exclude.contains(interval.name);
-
-    if (isActive) {
-      activeIndex++;
-    }
-
-    return IntervalDisplayModel(
-      index: interval.intervalIndex,
-      activeIndex: isActive ? activeIndex : 0,
-      name: interval.name,
-      seconds: interval.time,
+  void add(String name, int seconds, {int? round, int activeIndex = 0}) {
+    if (seconds <= 0) return;
+    displays.add(IntervalDisplayModel(
+      index: displays.length,
+      round: round,
+      activeIndex: activeIndex,
+      name: name,
+      seconds: seconds,
       showMinutes: timer.showMinutes == 1,
-    );
-  }).toList();
+    ));
+  }
+
+  add('Get Ready', settings.getReadyTime);
+  add('Warmup', settings.warmupTime);
+  for (int round = 0; round < timer.rounds; round++) {
+    for (int i = 0; i < timer.activeIntervals; i++) {
+      add(timer.activityName(round, i), settings.workTime,
+          round: round, activeIndex: i + 1);
+      if (i < timer.activeIntervals - 1) {
+        add('Rest', settings.restTime, round: round);
+      }
+    }
+    if (round < timer.rounds - 1) {
+      settings.breakTime > 0
+          ? add('Break', settings.breakTime, round: round)
+          : add('Rest', settings.restTime, round: round);
+    }
+  }
+  add('Cooldown', settings.cooldownTime);
+
+  return displays;
 }
 
 Color getIntervalColor(String name) {

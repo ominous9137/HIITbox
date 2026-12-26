@@ -32,15 +32,12 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
   final activeIntervalsController = TextEditingController();
   final restartsController = TextEditingController();
   Map<String, UnitNumberInputController> timeSettingsControllers = {};
-  final List<TextEditingController> editorTabTextControllers = [];
   final formKey = GlobalKey<FormState>();
 
   late StartSaveState buttonState;
 
   final ScrollController _scrollController = ScrollController();
   bool _isExpanded = true;
-
-  bool controllersUpdated = false;
 
   bool _isTablet(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -61,13 +58,7 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
       // Only trigger when the user finishes changing tabs
       if (_tabController.indexIsChanging == false) {
         Log.debug("tab changed to index ${_tabController.index}");
-        if (_tabController.index == 2) {
-          _onEditorTabAccessed();
-        } else {
-          setState(() {
-            controllersUpdated = false;
-          });
-        }
+        setState(() {});
       }
     });
 
@@ -131,53 +122,7 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
     for (var controller in timeSettingsControllers.values) {
       controller.dispose();
     }
-    for (var controller in editorTabTextControllers) {
-      controller.dispose();
-    }
     super.dispose();
-  }
-
-  void _onEditorTabAccessed() {
-    Log.info("editor tab accessed, updating text controllers");
-
-    var timerCreationProvider = context.read<TimerCreationProvider>();
-    final activities = timerCreationProvider.timer.activities;
-
-    if (editorTabTextControllers.isEmpty) {
-      // Add new controllers based on active intervals
-      for (var i = 0; i < timerCreationProvider.timer.activeIntervals; i++) {
-        final text = (i < activities.length && activities[i].trim().isNotEmpty)
-            ? activities[i].trim()
-            : 'Work';
-
-        editorTabTextControllers.add(TextEditingController(text: text));
-      }
-    } else if (editorTabTextControllers.length <
-        timerCreationProvider.timer.activeIntervals) {
-      // Add more controllers if active intervals increased
-      for (var i = editorTabTextControllers.length;
-          i < timerCreationProvider.timer.activeIntervals;
-          i++) {
-        final text = (i < activities.length && activities[i].trim().isNotEmpty)
-            ? activities[i].trim()
-            : 'Work';
-
-        editorTabTextControllers.add(TextEditingController(text: text));
-      }
-    } else if (editorTabTextControllers.length >
-        timerCreationProvider.timer.activeIntervals) {
-      // Remove controllers if active intervals decreased
-      editorTabTextControllers
-          .sublist(timerCreationProvider.timer.activeIntervals)
-          .forEach((controller) => controller.dispose());
-      editorTabTextControllers.removeRange(
-          timerCreationProvider.timer.activeIntervals,
-          editorTabTextControllers.length);
-    }
-
-    setState(() {
-      controllersUpdated = true;
-    });
   }
 
   Future<void> _handleSubmit() async {
@@ -289,11 +234,8 @@ class _EditTimerState extends State<EditTimer> with TickerProviderStateMixin {
               scrollController: _scrollController,
             ),
             EditorTab(
-              controllers: editorTabTextControllers,
               onEdited: setButtonState,
-              controllersUpdated: controllersUpdated,
               scrollController: _scrollController,
-              setButtonState: setButtonState,
             ),
           ],
         ));
