@@ -31,13 +31,23 @@ class _FinishedViewState extends State<FinishedView> {
     return ColoredBox(
       color: Colors.cyan,
       child: Stack(
-        alignment: Alignment.center,
+        // Zonder dit wordt het vlak maar zo groot als de tekst.
+        fit: StackFit.expand,
         children: [
-          ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
+          Center(
+            child: ConfettiWidget(
+              confettiController: _confetti,
+              blastDirectionality: BlastDirectionality.explosive,
+            ),
           ),
-          _buildText(context),
+          SafeArea(
+            // Vult het scherm op een telefoon en op een grote tablet.
+            child: FractionallySizedBox(
+              widthFactor: 0.8,
+              heightFactor: 0.8,
+              child: FittedBox(child: _buildText(context)),
+            ),
+          ),
         ],
       ),
     );

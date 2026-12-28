@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 /// Bewaart de timers op het toestel, elk als één stuk JSON.
 class TimerStore {
   static const fileName = 'core1.db';
-  static const _version = 9;
+  static const _version = 10;
   static const _table = 'Timers';
 
   Future<Database>? _database;
@@ -15,7 +15,7 @@ class TimerStore {
         fileName,
         version: _version,
         onCreate: (db, _) => _createTable(db),
-        onUpgrade: (db, _, __) => _upgrade(db),
+        onUpgrade: (db, from, _) => _upgrade(db, from),
       );
 
   Future<List<WorkoutTimer>> load() async {
@@ -48,9 +48,26 @@ class TimerStore {
     }
   }
 
+  static Future<void> _upgrade(Database db, int from) async {
+    if (from < 9) await _convertTables(db);
+    if (from < 10) await _lengthenGetReady(db);
+  }
+
+  /// Klaarmaken duurde standaard 10 seconden: te kort om de spreuk te lezen.
+  /// Een tijd die je zelf koos, blijft staan.
+  static Future<void> _lengthenGetReady(Database db) async {
+    for (final row in await db.query(_table)) {
+      final timer = WorkoutTimer.fromJson(jsonDecode(row['json'] as String));
+      if (timer.times.getReady != 10) continue;
+      final longer = timer.copyWith(times: timer.times.copyWith(getReady: 20));
+      await db.update(_table, {'json': jsonEncode(longer.toJson())},
+          where: 'id = ?', whereArgs: [timer.id]);
+    }
+  }
+
   /// Tot versie 8 stond een timer verspreid over drie tabellen, zoals in
   /// OpenHIIT. Die tabellen blijven staan als reservekopie.
-  static Future<void> _upgrade(Database db) async {
+  static Future<void> _convertTables(Database db) async {
     await _createTable(db);
     final times = await _byTimer(db, 'TimeSettingsTable');
     final sounds = await _byTimer(db, 'SoundSettingsTable');

@@ -7,6 +7,7 @@ import 'package:hiitbox/models/workout_step.dart';
 import 'package:hiitbox/models/workout_timer.dart';
 import 'package:hiitbox/workout/finished_view.dart';
 import 'package:hiitbox/workout/intervals.dart';
+import 'package:hiitbox/workout/phrases.dart';
 import 'package:hiitbox/workout/workout_view.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -26,6 +27,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
   late final _steps = buildSteps(widget.timer);
   late final _intervals = buildIntervals(widget.timer, _steps);
   bool _paused = false;
+
+  /// Eén keer gekozen per workout, zodat ze niet elke seconde veranderen.
+  String _motivation = pickPhrase(motivations);
+  String _praise = pickPhrase(praises);
 
   @override
   void initState() {
@@ -48,6 +53,10 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
   void _restart() {
     if (_paused) _setPaused(false);
+    setState(() {
+      _motivation = pickPhrase(motivations);
+      _praise = pickPhrase(praises);
+    });
     _controller.restart();
   }
 
@@ -81,6 +90,8 @@ class _WorkoutPageState extends State<WorkoutPage> {
                 .round(),
         showMinutes: widget.timer.showMinutes,
         paused: _paused,
+        motivation: _motivation,
+        praise: _praise,
         onPause: () => _setPaused(!_paused),
         onNext: _controller.skipNext,
         onPrevious: _controller.skipPrevious,

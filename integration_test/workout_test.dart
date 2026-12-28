@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiitbox/editor/general_tab.dart';
 import 'package:hiitbox/main.dart' as app;
+import 'package:hiitbox/workout/phrases.dart';
 import 'package:integration_test/integration_test.dart';
 
 /// Loopt op een toestel met een lege app: maakt een timer en doet de hele
@@ -16,13 +17,14 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byKey(const Key('name')), 'Test');
-    await _fill(tester, 'get-ready', 3);
+    await _fill(tester, 'get-ready', 6);
     await _fill(tester, 'warmup-exercises', 2);
-    await _fill(tester, 'warmup', 3);
+    await _fill(tester, 'warmup', 6);
     await _fill(tester, 'warmup-pause', 3);
     await _fill(tester, 'exercises', 2);
     await _fill(tester, 'work', 4);
     await _fill(tester, 'rest', 3);
+    await _fill(tester, 'cooldown', 3);
 
     await tester.tap(find.byKey(const Key('exercises-tab')));
     await tester.pumpAndSettle();
@@ -36,10 +38,15 @@ void main() {
     await _waitFor(tester, find.byIcon(Icons.play_arrow));
     await tester.tap(find.byKey(const Key('main-button')));
 
-    expect(await _watchWorkout(tester), [
+    final seen = await _watchWorkout(tester);
+    expect(motivations, contains(seen.removeAt(0)));
+    expect(praises, contains(seen.removeLast()));
+    expect(seen, [
       'Maak je klaar · straks: REKKEN',
       'REKKEN',
+      'Opwarming · straks: SPRINGEN',
       'SPRINGEN',
+      'Opwarming · straks: PAUZE',
       'Pauze · straks: POMPEN',
       'POMPEN',
       'Rust · straks: SQUATS',
@@ -60,7 +67,7 @@ Future<List<String>> _watchWorkout(WidgetTester tester) async {
       for (final finder in [
         find.textContaining('· straks:'),
         find.descendant(
-            of: find.byKey(const Key('step-name')), matching: find.byType(Text))
+            of: find.byKey(const Key('step-text')), matching: find.byType(Text))
       ])
         for (final text in tester.widgetList<Text>(finder)) text.data,
     ];

@@ -4,6 +4,7 @@ Een intervaltimer voor workouts op Android, volledig in het Nederlands.
 
 - Een opwarming met eigen oefeningen, en een pauze erna.
 - Een naam voor elke oefening, per ronde. Tijdens de rust staat de volgende groot in beeld.
+- Een spreuk om je klaar te maken en een schouderklop bij de cooling-down.
 - Eigen tijden, kleuren en geluiden per timer.
 - De teller loopt door als het scherm uit staat.
 

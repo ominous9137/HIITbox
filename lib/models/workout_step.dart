@@ -14,9 +14,6 @@ enum StepKind {
 
   final String label;
   final Color color;
-
-  /// Tijdens deze stappen wacht je op wat erna komt.
-  bool get isWaiting => this == getReady || this == rest || this == pause;
 }
 
 /// Eén stap van de workout, zoals een oefening of een pauze.

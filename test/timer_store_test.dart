@@ -48,9 +48,50 @@ void main() {
 
     final timers = await TimerStore().load();
     expect(timers.map((timer) => timer.name), ['Eerste', 'WOD']);
-    expect(timers.last.toJson(), WorkoutTimer.fromJson(old).toJson());
+    final expected = WorkoutTimer.fromJson(old);
+    expect(
+        timers.last.toJson(),
+        expected
+            .copyWith(times: expected.times.copyWith(getReady: 20))
+            .toJson());
     expect(timers.last.exerciseName(2, 5), 'Oefening 17');
   });
+
+  test('verlengt het klaarmaken uit versie 9, niet je eigen keuze', () async {
+    WorkoutTimer withGetReady(String id, int seconds) {
+      final timer = exampleTimer();
+      return timer.copyWith(
+          id: id, times: timer.times.copyWith(getReady: seconds));
+    }
+
+    final own = withGetReady('b', 15);
+    await _createVersion9(
+        join(folder.path, TimerStore.fileName), [withGetReady('a', 10), own]);
+
+    final timers = await TimerStore().load();
+    expect(timers.first.toJson(), withGetReady('a', 20).toJson());
+    expect(timers.last.toJson(), own.toJson());
+  });
+}
+
+/// Het bestand zoals HIITbox 1.8.0 het maakte.
+Future<void> _createVersion9(String path, List<WorkoutTimer> timers) async {
+  final db = await databaseFactory.openDatabase(
+    path,
+    options: OpenDatabaseOptions(
+      version: 9,
+      onCreate: (db, _) => db.execute('CREATE TABLE Timers('
+          'id TEXT PRIMARY KEY, position INTEGER, json TEXT)'),
+    ),
+  );
+  for (final (position, timer) in timers.indexed) {
+    await db.insert('Timers', {
+      'id': timer.id,
+      'position': position,
+      'json': jsonEncode(timer.toJson()),
+    });
+  }
+  await db.close();
 }
 
 /// Het bestand zoals HIITbox 1.7.0 het maakte.

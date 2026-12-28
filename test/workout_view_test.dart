@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hiitbox/models/workout_step.dart';
+import 'package:hiitbox/workout/finished_view.dart';
 import 'package:hiitbox/workout/workout_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,7 +14,8 @@ void main() {
 
   final steps = buildSteps(exampleTimer(activities: _names));
 
-  Future<void> show(WidgetTester tester, Size size, int current) async {
+  Future<void> show(WidgetTester tester, Size size, int current,
+      {int secondsLeft = 42}) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -22,9 +24,11 @@ void main() {
         body: WorkoutView(
           steps: steps,
           current: current,
-          secondsLeft: 42,
+          secondsLeft: secondsLeft,
           showMinutes: true,
           paused: false,
+          motivation: 'Wake up and work out!',
+          praise: 'Superpower! Goed gedaan!',
           onPause: () {},
           onNext: () {},
           onPrevious: () {},
@@ -36,39 +40,79 @@ void main() {
     expect(tester.takeException(), isNull);
   }
 
-  Text name(WidgetTester tester) => tester.widget(find.descendant(
-      of: find.byKey(const Key('step-name')), matching: find.byType(Text)));
+  Text shown(WidgetTester tester) => tester.widget(find.descendant(
+      of: find.byKey(const Key('step-text')), matching: find.byType(Text)));
 
-  for (final size in const [Size(412, 915), Size(915, 412)]) {
-    testWidgets('de opwarming toont haar eigen oefening op $size',
-        (tester) async {
-      await show(tester, size, 1);
-      expect(name(tester).data, 'TOUWTJESPRINGEN');
-      expect(find.text('Opwarming · 1 van 4'), findsOneWidget);
-    });
+  double fontSize(WidgetTester tester) => shown(tester).style!.fontSize!;
 
-    testWidgets('de pauze na de opwarming toont de eerste oefening op $size',
-        (tester) async {
-      await show(tester, size, 5);
-      expect(name(tester).data, 'POMPEN');
-      expect(find.text('Pauze · straks:'), findsOneWidget);
-    });
+  for (final size in const [
+    Size(412, 915),
+    Size(915, 412),
+    Size(1280, 800),
+    Size(800, 1280),
+  ]) {
+    group('op $size', () {
+      testWidgets('toont het klaarmaken eerst een spreuk', (tester) async {
+        await show(tester, size, 0, secondsLeft: 4);
+        expect(shown(tester).data, 'Wake up and work out!');
+        expect(find.text('Maak je klaar · straks:'), findsNothing);
 
-    testWidgets('de volgende oefening is groter dan de huidige op $size',
-        (tester) async {
-      await show(tester, size, 7);
-      expect(name(tester).data, 'ZIJWAARTS PLANKING');
-      final waiting = name(tester).style!.fontSize!;
-      await show(tester, size, 8);
-      expect(name(tester).data, 'ZIJWAARTS PLANKING');
-      expect(waiting, greaterThan(name(tester).style!.fontSize!));
-    });
+        await show(tester, size, 0, secondsLeft: 3);
+        expect(shown(tester).data, 'TOUWTJESPRINGEN');
+        expect(find.text('Maak je klaar · straks:'), findsOneWidget);
+      });
 
-    testWidgets('elke stap past op $size', (tester) async {
-      for (int i = 0; i < steps.length; i++) {
-        await show(tester, size, i);
-      }
-      expect(name(tester).data, 'COOLING-DOWN');
+      testWidgets('kondigt de opwarming de volgende oefening aan',
+          (tester) async {
+        await show(tester, size, 1, secondsLeft: 4);
+        expect(shown(tester).data, 'TOUWTJESPRINGEN');
+        expect(find.text('Opwarming · 1 van 4'), findsOneWidget);
+
+        await show(tester, size, 1, secondsLeft: 3);
+        expect(shown(tester).data, 'ARMEN ZWAAIEN');
+      });
+
+      testWidgets('toont een pauze de hele tijd de volgende oefening',
+          (tester) async {
+        await show(tester, size, 5);
+        expect(shown(tester).data, 'POMPEN');
+        expect(find.text('Pauze · straks:'), findsOneWidget);
+      });
+
+      testWidgets('is de volgende oefening groter dan de huidige',
+          (tester) async {
+        await show(tester, size, 7);
+        expect(shown(tester).data, 'ZIJWAARTS PLANKING');
+        final waiting = fontSize(tester);
+        // Ook op het einde blijft de oefening zelf in beeld.
+        await show(tester, size, 8, secondsLeft: 2);
+        expect(shown(tester).data, 'ZIJWAARTS PLANKING');
+        expect(waiting, greaterThan(fontSize(tester)));
+      });
+
+      testWidgets('past elke stap', (tester) async {
+        for (int i = 0; i < steps.length; i++) {
+          await show(tester, size, i);
+          await show(tester, size, i, secondsLeft: 1);
+        }
+        expect(shown(tester).data, 'Superpower! Goed gedaan!');
+      });
+
+      testWidgets('vult het slotscherm het hele scherm', (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: FinishedView(timerName: 'WOD', onRestart: () {}),
+          ),
+        ));
+        expect(tester.getSize(find.byType(FinishedView)), size);
+        final title = tester.getRect(find.text('Goed gedaan!'));
+        expect(title.center.dx, moreOrLessEquals(size.width / 2, epsilon: 1));
+        // Stopt de confetti, anders loopt de test niet af.
+        await tester.pumpWidget(const SizedBox());
+      });
     });
   }
 }

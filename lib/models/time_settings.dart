@@ -15,7 +15,7 @@ class TimeSettings {
   final int cooldown;
 
   const TimeSettings({
-    this.getReady = 10,
+    this.getReady = 20,
     this.warmupExercises = 1,
     this.warmup = 0,
     this.pauseAfterWarmup = 0,
