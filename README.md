@@ -6,6 +6,7 @@ Een intervaltimer voor workouts op Android, volledig in het Nederlands.
 - Een naam voor elke oefening, per ronde. Tijdens de rust staat de volgende groot in beeld.
 - Een spreuk om je klaar te maken en een schouderklop bij de cooling-down.
 - Eigen tijden, kleuren en geluiden per timer.
+- Muziek van andere apps gaat even stiller bij elk signaal.
 - De teller loopt door als het scherm uit staat.
 
 HIITbox is gebaseerd op [OpenHIIT](https://github.com/a-mabe/OpenHIIT) van Abby Mabe. De app heeft een eigen app-ID (`app.hiitbox.timer`) en staat dus naast OpenHIIT. Timers neem je mee via export in OpenHIIT en import in HIITbox.

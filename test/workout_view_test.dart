@@ -72,16 +72,30 @@ void main() {
         expect(shown(tester).data, 'ARMEN ZWAAIEN');
       });
 
-      testWidgets('toont een pauze de hele tijd de volgende oefening',
+      testWidgets('toont een pauze pas op het einde groot wat volgt',
           (tester) async {
-        await show(tester, size, 5);
-        expect(shown(tester).data, 'POMPEN');
-        expect(find.text('Pauze · straks:'), findsOneWidget);
+        // Na de opwarming, en tussen twee rondes.
+        for (final pause in [5, 17]) {
+          await show(tester, size, pause, secondsLeft: 6);
+          expect(shown(tester).data, 'PAUZE');
+          final below = find.text('Straks: POMPEN');
+          expect(tester.widget<Text>(below).style!.fontSize,
+              lessThan(fontSize(tester) / 2));
+
+          await show(tester, size, pause, secondsLeft: 5);
+          expect(shown(tester).data, 'POMPEN');
+          expect(find.text('Pauze · straks:'), findsOneWidget);
+        }
+      });
+
+      testWidgets('toont een rust de hele tijd wat volgt', (tester) async {
+        await show(tester, size, 7, secondsLeft: 15);
+        expect(shown(tester).data, 'ZIJWAARTS PLANKING');
       });
 
       testWidgets('is de volgende oefening groter dan de huidige',
           (tester) async {
-        await show(tester, size, 7);
+        await show(tester, size, 7, secondsLeft: 15);
         expect(shown(tester).data, 'ZIJWAARTS PLANKING');
         final waiting = fontSize(tester);
         // Ook op het einde blijft de oefening zelf in beeld.

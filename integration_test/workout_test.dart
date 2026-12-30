@@ -20,7 +20,7 @@ void main() {
     await _fill(tester, 'get-ready', 6);
     await _fill(tester, 'warmup-exercises', 2);
     await _fill(tester, 'warmup', 6);
-    await _fill(tester, 'warmup-pause', 3);
+    await _fill(tester, 'warmup-pause', 8);
     await _fill(tester, 'exercises', 2);
     await _fill(tester, 'work', 4);
     await _fill(tester, 'rest', 3);
@@ -47,6 +47,7 @@ void main() {
       'Opwarming · straks: SPRINGEN',
       'SPRINGEN',
       'Opwarming · straks: PAUZE',
+      'PAUZE',
       'Pauze · straks: POMPEN',
       'POMPEN',
       'Rust · straks: SQUATS',
@@ -63,21 +64,29 @@ Future<List<String>> _watchWorkout(WidgetTester tester) async {
   while (finished.evaluate().isEmpty) {
     if (DateTime.now().isAfter(end)) fail('Blijft hangen na $seen');
     await tester.pump(const Duration(milliseconds: 100));
-    final texts = [
-      for (final finder in [
-        find.textContaining('· straks:'),
-        find.descendant(
-            of: find.byKey(const Key('step-text')), matching: find.byType(Text))
-      ])
-        for (final text in tester.widgetList<Text>(finder)) text.data,
-    ];
-    final shown = texts.join(' ');
+    final shown = [
+      ..._lastText(tester, find.textContaining('· straks:')),
+      ..._lastText(
+          tester,
+          find.descendant(
+              of: find.byKey(const Key('step-text')),
+              matching: find.byType(Text))),
+    ].join(' ');
     if (shown.isNotEmpty && (seen.isEmpty || seen.last != shown)) {
       seen.add(shown);
     }
   }
   return seen;
 }
+
+/// Tijdens een overgang staan de oude en de nieuwe tekst er allebei, de nieuwe
+/// als laatste.
+Iterable<String> _lastText(WidgetTester tester, Finder finder) => tester
+    .widgetList<Text>(finder)
+    .map((text) => text.data!)
+    .toList()
+    .reversed
+    .take(1);
 
 Future<void> _fill(WidgetTester tester, String key, int value) async {
   final row = find.byKey(Key(key));

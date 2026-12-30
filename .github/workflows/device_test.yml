@@ -41,7 +41,4 @@ jobs:
           target: google_apis
           emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          # De actie voert elke regel apart uit.
-          script: |
-            adb install build/app/outputs/flutter-apk/app-debug.apk
-            flutter drive -d emulator-5554 --no-pub --driver=test_driver/integration_test.dart --use-application-binary=build/app/outputs/flutter-apk/app-debug.apk
+          script: test_driver/run_workout.sh

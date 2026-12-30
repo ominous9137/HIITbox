@@ -77,7 +77,8 @@ class WorkoutView extends StatelessWidget {
     return Column(
       children: [
         Expanded(flex: landscape ? 16 : 8, child: _Header(_step.progress)),
-        Expanded(flex: text, child: StepTextView(content)),
+        Expanded(
+            flex: text, child: StepTextView(content, key: ValueKey(current))),
         Expanded(flex: clock, child: _Clock(_clockText)),
         Expanded(
           flex: landscape ? 20 : 10,

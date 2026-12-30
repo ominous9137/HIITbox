@@ -7,6 +7,7 @@ import 'package:hiitbox/models/workout_step.dart';
 import 'package:hiitbox/models/workout_timer.dart';
 import 'package:hiitbox/workout/finished_view.dart';
 import 'package:hiitbox/workout/intervals.dart';
+import 'package:hiitbox/workout/music_ducker.dart';
 import 'package:hiitbox/workout/phrases.dart';
 import 'package:hiitbox/workout/workout_view.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -26,6 +27,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
   final _controller = CountdownController(autoStart: true);
   late final _steps = buildSteps(widget.timer);
   late final _intervals = buildIntervals(widget.timer, _steps);
+  late final MusicDucker _ducker;
   bool _paused = false;
 
   /// Eén keer gekozen per workout, zodat ze niet elke seconde veranderen.
@@ -35,12 +37,14 @@ class _WorkoutPageState extends State<WorkoutPage> {
   @override
   void initState() {
     super.initState();
+    _ducker = MusicDucker(_intervals);
     WakelockPlus.enable();
   }
 
   @override
   void dispose() {
     WakelockPlus.disable();
+    _ducker.dispose();
     super.dispose();
   }
 
